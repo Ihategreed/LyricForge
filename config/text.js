@@ -58,14 +58,14 @@ export const TEXT = {
     timingNone: 'not timed yet',
     timingRange: '{start} to {end}',
     chromaKey: 'Use bright green for a chroma-key background in your video editor.',
-    exportNote: 'Records an MP4 (or WebM) in real time, with your song\'s audio. Keep this tab open and in front while it records.',
+    exportNote: 'Creates an MP4 (or WebM) of the whole song, with its audio and a small Lyricforge watermark.',
     projectNote: 'Your work saves automatically in this browser, including the song. Save a .json file to move it between devices (you\'ll import the song again there).',
     privacyNote: 'Lyricforge is free and runs entirely in your browser. Nothing is uploaded. Only use songs and lyrics you have the right to use.',
     lyricsRights: 'Only use lyrics you have the right to use.',
     noSong: 'No song loaded. You can still time lyrics on a silent clock.',
     song: 'Song: {name} · {length}',
     emptyLyrics: 'Paste or type your lyrics, then time each word.',
-    exportRecording: 'Stay on this tab. It records in real time{sound}',
+    exportRecording: 'Keep this tab open while the video is made{sound}',
     exportWithSound: ', with sound.',
     exportNoSound: ' (no song loaded, so no sound).',
   },
@@ -176,9 +176,9 @@ export const TEXT = {
     projectInvalid: 'That is not a valid project file',
     demoLoaded: 'Demo loaded. Press Space to play.',
 
-    exportUnsupported: 'Video export needs Chrome, Edge, Firefox or Safari 15 and newer.',
+    exportUnsupported: 'Video export needs a recent Chrome, Edge, Firefox (desktop) or Safari 26.',
     exportNeedsTiming: 'Time at least one word before exporting.',
-    exportRecorderFailed: 'This browser could not start the recorder.',
+    exportRecorderFailed: 'The video could not be created. Check your connection and try again.',
     exportCancelled: 'Export cancelled',
     exportSaved: 'Video saved ({width}×{height} {format})',
 
@@ -215,7 +215,7 @@ export const TEXT = {
       placeholder: 'One line per row.\nUse | to split a word into timed pieces: SOME|THING\nAdd *3 after a word to repeat it: I*3\nWrap a line in (brackets) for a smaller background vocal.',
     },
     export: {
-      title: 'Recording your video…',
+      title: 'Creating your video…',
     },
   },
 
