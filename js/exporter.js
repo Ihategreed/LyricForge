@@ -6,16 +6,13 @@ import { toast } from './dialogs.js';
 import { $ } from './util.js';
 import { t } from './text.js';
 
+const MEDIABUNNY_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs';
 const FRAME_RATE = 30;
 const TAIL_SECONDS = 2.5;
-const MIME_TYPES = [
-  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-  'video/mp4;codecs=avc1,mp4a.40.2',
-  'video/mp4',
-  'video/webm;codecs=vp9,opus',
-  'video/webm;codecs=vp8,opus',
-  'video/webm',
-];
+const SAMPLE_RATE = 48000;
+const AUDIO_BITRATE = 192e3;
+const WATERMARK_TEXT = 'Made with Lyricforge';
+const WATERMARK_LOGO = 'assets/logo-192.png';
 
 let exporting = false;
 
@@ -23,9 +20,10 @@ export function isExporting() {
   return exporting;
 }
 
-export function runExport() {
+export async function runExport() {
+  if (exporting) return;
   const project = editor.project;
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+  if (!window.VideoEncoder || (player.hasAudio && !window.AudioEncoder)) {
     toast(t('toasts.exportUnsupported'));
     return;
   }
@@ -36,88 +34,162 @@ export function runExport() {
   }
 
   const { width, height } = exportSize(project);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  const renderer = new LyricRenderer();
-
-  const stream = new MediaStream(canvas.captureStream(FRAME_RATE).getVideoTracks());
-  if (player.hasAudio) player.getAudioStream()?.getAudioTracks().forEach((track) => stream.addTrack(track));
-
-  const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type)) ?? '';
-  const bitrate = project.exportHeight >= 1440 ? 16e6 : project.exportHeight >= 1080 ? 10e6 : 6e6;
-  let recorder;
-  try {
-    recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), videoBitsPerSecond: bitrate });
-  } catch {
-    toast(t('toasts.exportRecorderFailed'));
-    return;
-  }
-
-  const extension = (recorder.mimeType || mimeType).includes('mp4') ? 'mp4' : 'webm';
-  const chunks = [];
-  recorder.ondataavailable = (event) => event.data?.size && chunks.push(event.data);
-
-  const endTime = player.hasAudio ? player.duration : Math.min(player.duration, lastWordEnd + TAIL_SECONDS);
   const dialog = $('#dlgExport');
   const bar = $('#expBar');
   bar.style.width = '0%';
   $('#expMsg').textContent = t('hints.exportRecording', { sound: t(player.hasAudio ? 'hints.exportWithSound' : 'hints.exportNoSound') });
 
+  let cancelled = false;
+  const cancel = (event) => {
+    event.preventDefault();
+    cancelled = true;
+  };
+  $('#expCancel').onclick = cancel;
+  dialog.oncancel = cancel;
+
   player.pause();
-  player.setRate(1);
-  $('#rate').value = '1';
-  player.seek(0);
   exporting = true;
   dialog.showModal();
 
-  let cancelled = false;
-  const finish = () => {
-    exporting = false;
-    player.pause();
-    player.seek(0);
-    recorder.onstop = () => {
-      if (dialog.open) dialog.close();
-      if (cancelled) {
-        toast(t('toasts.exportCancelled'));
-        return;
-      }
-      download(new Blob(chunks, { type: recorder.mimeType || `video/${extension}` }), project.title, extension);
-      toast(t('toasts.exportSaved', { width, height, format: extension.toUpperCase() }));
-    };
-    try {
-      recorder.stop();
-    } catch {
-      if (dialog.open) dialog.close();
+  let output = null;
+  try {
+    const media = await import(MEDIABUNNY_URL);
+    const sound = player.hasAudio ? await decodeSong(player.audio.src) : null;
+    const logo = await loadLogo();
+    await document.fonts.load('700 24px Figtree').catch(() => {});
+    await document.fonts.ready;
+
+    const bitrate = project.exportHeight >= 1440 ? 16e6 : project.exportHeight >= 1080 ? 10e6 : 6e6;
+    const videoCodec = await media.getFirstEncodableVideoCodec(['avc', 'vp9', 'vp8'], { width, height, bitrate });
+    if (!videoCodec) throw new Error('No usable video encoder');
+    const extension = videoCodec === 'avc' ? 'mp4' : 'webm';
+
+    output = new media.Output({
+      format: extension === 'mp4' ? new media.Mp4OutputFormat({ fastStart: 'in-memory' }) : new media.WebMOutputFormat(),
+      target: new media.BufferTarget(),
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    const video = new media.CanvasSource(canvas, { codec: videoCodec, bitrate });
+    output.addVideoTrack(video, { frameRate: FRAME_RATE });
+
+    let audio = null;
+    if (sound) {
+      const codec = await media.getFirstEncodableAudioCodec(extension === 'mp4' ? ['aac', 'opus'] : ['opus'], {
+        numberOfChannels: Math.min(2, sound.numberOfChannels),
+        sampleRate: sound.sampleRate,
+        bitrate: AUDIO_BITRATE,
+      });
+      if (!codec) throw new Error('No usable audio encoder');
+      audio = new media.AudioBufferSource({ codec, bitrate: AUDIO_BITRATE });
+      output.addAudioTrack(audio);
     }
-  };
-  $('#expCancel').onclick = () => {
-    cancelled = true;
-    finish();
-  };
 
-  let lastFrame = performance.now();
-  let firstFrame = true;
-  const drawFrame = (now) => {
-    if (!exporting) return;
-    const delta = Math.min(0.1, (now - lastFrame) / 1000);
-    lastFrame = now;
+    await output.start();
 
-    player.tick();
-    const time = player.time;
-    renderer.render(ctx, project, width, height, time, delta, firstFrame);
-    firstFrame = false;
-    bar.style.width = `${Math.min(100, (time / endTime) * 100).toFixed(1)}%`;
+    const endTime = sound ? sound.duration : Math.min(player.duration, lastWordEnd + TAIL_SECONDS);
+    const frames = Math.max(1, Math.ceil(endTime * FRAME_RATE));
+    const renderer = new LyricRenderer();
+    let samplesAdded = 0;
 
-    const done = time >= endTime - 0.03 || (!player.playing && time > 0.2);
-    if (done) finish();
-    else requestAnimationFrame(drawFrame);
-  };
+    for (let frame = 0; frame < frames && !cancelled; frame++) {
+      const time = frame / FRAME_RATE;
 
-  recorder.start(250);
-  player.play();
-  requestAnimationFrame(drawFrame);
+      if (audio && samplesAdded < sound.length && samplesAdded / sound.sampleRate <= time) {
+        const length = Math.min(sound.sampleRate, sound.length - samplesAdded);
+        await audio.add(sliceSound(sound, samplesAdded, length));
+        samplesAdded += length;
+      }
+
+      renderer.render(ctx, project, width, height, time, 1 / FRAME_RATE, frame === 0);
+      drawWatermark(ctx, logo, width, height);
+      await video.add(time, 1 / FRAME_RATE);
+
+      if (frame % 5 === 0) {
+        bar.style.width = `${((frame / frames) * 100).toFixed(1)}%`;
+        await letPageBreathe();
+      }
+    }
+
+    if (!cancelled) {
+      bar.style.width = '100%';
+      await output.finalize();
+    }
+    if (cancelled) {
+      await output.cancel().catch(() => {});
+      toast(t('toasts.exportCancelled'));
+    } else {
+      download(new Blob([output.target.buffer], { type: `video/${extension}` }), project.title, extension);
+      toast(t('toasts.exportSaved', { width, height, format: extension.toUpperCase() }));
+    }
+  } catch (error) {
+    console.error('Export failed', error);
+    await output?.cancel().catch(() => {});
+    toast(t('toasts.exportRecorderFailed'));
+  } finally {
+    exporting = false;
+    if (dialog.open) dialog.close();
+  }
+}
+
+async function decodeSong(url) {
+  const data = await (await fetch(url)).arrayBuffer();
+  const context = new OfflineAudioContext(2, 1, SAMPLE_RATE);
+  return context.decodeAudioData(data);
+}
+
+function sliceSound(sound, from, length) {
+  const channels = Math.min(2, sound.numberOfChannels);
+  const slice = new AudioBuffer({ numberOfChannels: channels, length, sampleRate: sound.sampleRate });
+  for (let c = 0; c < channels; c++) slice.copyToChannel(sound.getChannelData(c).subarray(from, from + length), c);
+  return slice;
+}
+
+function letPageBreathe() {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
+}
+
+async function loadLogo() {
+  const image = new Image();
+  image.src = WATERMARK_LOGO;
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  }
+}
+
+function drawWatermark(ctx, logo, width, height) {
+  const short = Math.min(width, height);
+  const fontSize = Math.round(short * 0.022);
+  const logoSize = logo ? Math.round(fontSize * 1.35) : 0;
+  const gap = logo ? Math.round(fontSize * 0.4) : 0;
+
+  ctx.save();
+  ctx.font = `700 ${fontSize}px Figtree, system-ui, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const left = Math.round((width - logoSize - gap - ctx.measureText(WATERMARK_TEXT).width) / 2);
+  const centerY = Math.round(height - short * 0.022 - logoSize / 2);
+
+  ctx.globalAlpha = 0.85;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = fontSize * 0.35;
+  if (logo) ctx.drawImage(logo, left, centerY - logoSize / 2, logoSize, logoSize);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(WATERMARK_TEXT, left + logoSize + gap, centerY);
+  ctx.restore();
 }
 
 function lastTimedEnd(project) {
@@ -141,7 +213,8 @@ function exportSize(project) {
 function download(blob, title, extension) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `${(title || 'lyrics').replace(/[^\w -]+/g, '').trim().slice(0, 60)}.${extension}`;
+  const name = (title || '').replace(/[^\w -]+/g, '').trim().slice(0, 60) || 'lyrics';
+  link.download = `${name}.${extension}`;
   document.body.append(link);
   link.click();
   link.remove();
