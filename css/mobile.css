@@ -1,0 +1,173 @@
+@media (max-width: 820px) {
+  body { font-size: 15px; }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 6px 0;
+  }
+
+  #top { flex: none; gap: 4px; padding: 2px; }
+  .brand span,
+  .save-status,
+  #top .spacer,
+  #btnHelp { display: none; }
+  .logo { width: 28px; height: 28px; }
+  .title-input { flex: 1; width: auto; min-width: 60px; }
+  #btnAudio { width: 38px; height: 38px; padding: 0; }
+  #btnAudio span { display: none; }
+  #btnExport { padding: 9px 12px; }
+  #btnUndo,
+  #btnRedo { width: 34px; }
+
+  #stage { flex: none; height: min(36vh, 300px); }
+  #canvasWrap { padding: 6px; }
+  #transport { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 6px 10px; }
+  .transport-right { display: none; }
+
+  #left,
+  #tl,
+  #right { display: none; flex: 1; }
+
+  body[data-tab='lyrics'] #left,
+  body[data-tab='timeline'] #tl,
+  body[data-tab='word'] #right,
+  body[data-tab='style'] #right,
+  body[data-tab='look'] #right,
+  body[data-tab='project'] #right { display: flex; }
+
+  #right .tabs { display: none; }
+
+  .panel-head { padding: 10px 12px 6px; }
+  #btnMultiSelect { display: inline-flex; }
+  .hint-bar { display: none; }
+  .word { padding: 7px 11px; font-size: 15px; }
+  .add-word { width: 30px; height: 30px; opacity: 1; }
+
+  .timeline-bar { padding: 6px 8px; }
+  .timeline-bar input[type='range'] { width: 70px; }
+  .field { grid-template-columns: 96px minmax(0, 1fr) 40px; }
+  .btn.small { padding: 9px 13px; font-size: 13px; }
+  .fx { min-height: 54px; }
+  .help-grid { grid-template-columns: 1fr; }
+
+  #quickBar {
+    display: none;
+    flex: none;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin: 0 -6px;
+    padding: 6px;
+    border-top: 1px solid var(--line);
+    background: #0d0d0d;
+  }
+
+  body[data-tab='lyrics'] #quickBar,
+  body[data-tab='timeline'] #quickBar,
+  body[data-tab='word'] #quickBar { display: grid; }
+
+  .quick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--quick-height);
+    padding: 8px 0;
+    border: 0;
+    border-radius: 10px;
+    background: #262626;
+    color: #ddd;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .quick:active { background: var(--green); color: #000; }
+
+  #nav {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(6, 1fr);
+    margin: 0 -6px;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  #nav button {
+    padding: 12px 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-faint);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  #nav button.on { background: rgba(30, 215, 96, 0.1); color: var(--green); }
+
+  .menu.sheet {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    top: auto !important;
+    width: 100%;
+    max-width: none;
+    max-height: 78vh;
+    padding: 0 0 calc(10px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    background: #1c1c1c;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.7);
+  }
+
+  .menu.sheet .menu-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    background: #1c1c1c;
+  }
+
+  .menu.sheet .menu-header::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: #444;
+    transform: translateX(-50%);
+  }
+
+  .menu-title { font-size: 16px; font-weight: 800; }
+
+  .menu-close {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--green);
+    color: #000;
+    font-weight: 800;
+  }
+
+  .menu.sheet .menu-body { padding: 0 10px; }
+  .menu.sheet .menu-entry { padding: 15px 12px; font-size: 16px; }
+  .menu.sheet .menu-hint { display: none; }
+  .menu.sheet .menu-row { gap: 6px; padding: 4px 0; }
+  .menu.sheet .menu-row-button { padding: 15px 4px; font-size: 14px; }
+  .menu.sheet .chips { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 0; }
+  .menu.sheet .chip { min-height: 54px; padding: 10px 4px; font-size: 14px; }
+
+  #toast { bottom: 150px; }
+}
+
+@media (max-width: 820px) and (orientation: landscape) {
+  #stage { height: 46vh; }
+}

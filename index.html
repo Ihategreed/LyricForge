@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lyricforge: animated lyrics for your edits</title>
+  <meta name="description" content="Import a song, type the lyrics, time every word and mix animated effects per word. Make lyric videos for your edits, free, in your browser.">
+  <meta name="theme-color" content="#000000">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/overlays.css">
+  <link rel="stylesheet" href="css/mobile.css">
+
+  <script>
+    if (location.protocol === 'file:') document.documentElement.classList.add('opened-from-disk');
+  </script>
+</head>
+<body data-tab="lyrics">
+
+<div id="fileNotice" role="alert">
+  <div>
+    <h1>Open Lyricforge from a web address</h1>
+    <p>Browsers won't run it by double-clicking <code>index.html</code>. Either publish the folder with GitHub Pages, or run
+      <code>python3 -m http.server</code> inside the folder and open <code>http://localhost:8000</code>.</p>
+  </div>
+</div>
+
+<noscript><p style="padding:24px">Lyricforge needs JavaScript.</p></noscript>
+
+<div id="app">
+
+  <header id="top">
+    <div class="brand">
+      <img class="logo" src="assets/logo-64.png" srcset="assets/logo-64.png 1x, assets/logo-192.png 3x" width="30" height="30" alt="">
+      <span>Lyricforge</span>
+    </div>
+    <input id="title" class="title-input" value="Untitled lyrics" aria-label="Project title" maxlength="80">
+    <span id="saveStatus" class="save-status" aria-live="polite"></span>
+    <div class="spacer"></div>
+    <button class="btn ghost icon" id="btnUndo" data-tip="tips.undo" aria-label="Undo"><img class="icon" src="assets/icons/undo.png" alt=""></button>
+    <button class="btn ghost icon" id="btnRedo" data-tip="tips.redo" aria-label="Redo"><img class="icon" src="assets/icons/redo.png" alt=""></button>
+    <button class="btn" id="btnAudio"><img class="icon" src="assets/icons/plus.png" alt=""><span>Import song</span></button>
+    <button class="btn primary" id="btnExport">Export video</button>
+    <button class="btn ghost icon" id="btnSettings" data-tip="tips.settings" aria-label="Settings"><img class="icon" src="assets/icons/settings.png" alt=""></button>
+    <button class="btn ghost icon" id="btnHelp" data-tip="tips.help" aria-label="Help">?</button>
+
+    <input type="file" id="fileAudio" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden>
+    <input type="file" id="fileProject" accept=".json,application/json" hidden>
+    <input type="file" id="fileImage" accept="image/*" hidden>
+    <input type="file" id="fileFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+  </header>
+
+  <aside id="left" class="panel">
+    <div class="panel-head">
+      <h2>Lyrics</h2>
+      <div class="row">
+        <button class="btn small" id="btnMultiSelect" data-tip="tips.multiSelect">Select</button>
+        <button class="btn small" id="btnPasteLyrics">Paste lyrics</button>
+        <button class="btn small ghost" id="btnAddLine">+ Line</button>
+      </div>
+    </div>
+    <div id="lines" class="scroll"></div>
+    <div class="hint-bar" data-text="hints.lyricsPanel"></div>
+  </aside>
+
+  <main id="stage" class="panel">
+    <div id="canvasWrap">
+      <canvas id="preview"></canvas>
+      <div id="syncBanner" hidden></div>
+      <button id="pfsClose" class="btn icon" aria-label="Exit full screen"><img class="icon" src="assets/icons/close.png" alt=""></button>
+    </div>
+
+    <div id="transport">
+      <div class="transport-buttons">
+        <button class="btn ghost icon" id="btnPrev" data-tip="tips.prevLine" aria-label="Previous line"><img class="icon" src="assets/icons/prev.png" alt=""></button>
+        <button class="play-button" id="btnPlay" data-tip="tips.play" aria-label="Play"><img class="icon" src="assets/icons/play.png" alt=""></button>
+        <button class="btn ghost icon" id="btnNext" data-tip="tips.nextLine" aria-label="Next line"><img class="icon" src="assets/icons/next.png" alt=""></button>
+      </div>
+      <div class="seek-row">
+        <span id="tCur" class="time">0:00.0</span>
+        <input type="range" id="seek" min="0" max="180" step="0.01" value="0" aria-label="Seek">
+        <span id="tDur" class="time">3:00.0</span>
+      </div>
+      <div class="transport-right">
+        <select id="rate" data-tip="tips.rate" aria-label="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <label class="volume" data-tip="tips.volume">
+          <img class="icon" src="assets/icons/volume.png" alt="">
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        </label>
+        <button class="btn ghost icon" id="btnFull" data-tip="tips.fullscreen" aria-label="Full screen"><img class="icon" src="assets/icons/fullscreen.png" alt=""></button>
+      </div>
+    </div>
+  </main>
+
+  <section id="tl" class="panel">
+    <div class="timeline-bar">
+      <button class="btn small" id="btnSync" data-tip="tips.sync"><img class="icon" src="assets/icons/tap.png" alt=""><span>Sync</span></button>
+      <select id="syncMode" data-tip="tips.syncMode" aria-label="Sync mode">
+        <option value="startStop" data-text="sync.modes.startStop"></option>
+        <option value="hold" data-text="sync.modes.hold"></option>
+        <option value="chain" data-text="sync.modes.chain"></option>
+      </select>
+      <button class="tap-button" id="tapBtn" data-tip="tips.tapButton" hidden>START</button>
+      <div class="spacer"></div>
+      <label class="check" data-tip="tips.follow"><input type="checkbox" id="chkFollow" checked> Follow</label>
+      <label class="check" data-tip="tips.snap"><input type="checkbox" id="chkSnap" checked> Snap</label>
+      <button class="btn small ghost icon" id="zoomOut" aria-label="Zoom out">−</button>
+      <input type="range" id="zoom" min="0" max="100" value="40" aria-label="Timeline zoom">
+      <button class="btn small ghost icon" id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+    <div id="tlHost"><canvas id="tlCanvas"></canvas></div>
+  </section>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs">
+      <button data-pane="word" class="on">Word</button>
+      <button data-pane="style">Text</button>
+      <button data-pane="look">Look</button>
+      <button data-pane="project">Project</button>
+    </div>
+
+    <div class="pane scroll on" data-pane="word">
+      <div id="selInfo" class="sel-info"></div>
+
+      <div class="section">
+        <h3>Effects <span class="sub note" data-text="hints.effectsSub"></span></h3>
+        <div id="fxGrid" class="fx-grid"></div>
+      </div>
+
+      <div class="section">
+        <label class="field"><span>Intensity</span><input type="range" id="fIntensity" min="0.2" max="2.5" step="0.05"><output id="oIntensity"></output></label>
+        <label class="field"><span>Attack time</span><input type="range" id="fAttack" min="0.05" max="1.2" step="0.01"><output id="oAttack"></output></label>
+        <label class="field"><span>Word size</span><input type="range" id="fScale" min="0.4" max="2.2" step="0.05"><output id="oScale"></output></label>
+        <label class="field" data-tip="tips.repeat"><span data-text="labels.repeat"></span><input type="range" id="fRepeat" min="1" max="32" step="1"><output id="oRepeat"></output></label>
+        <div class="field"><span>Word colour</span>
+          <div class="inline"><input type="color" id="fColor" value="#ffffff"><button class="btn small ghost" id="fColorReset">Reset</button></div>
+        </div>
+        <div class="field"><span>Word font</span><select id="fFont"></select></div>
+      </div>
+
+      <div class="section">
+        <h3>Timing</h3>
+        <div class="timing">
+          <label>Start <input type="number" id="tStart" step="0.01" min="0"></label>
+          <label>End <input type="number" id="tEnd" step="0.01" min="0"></label>
+        </div>
+        <div class="button-row">
+          <button class="btn small" id="btnStartHere" data-tip="tips.startHere">Start = playhead</button>
+          <button class="btn small" id="btnEndHere" data-tip="tips.endHere">End = playhead</button>
+          <button class="btn small ghost" id="btnClearTime" data-tip="tips.clearTime">Clear timing</button>
+        </div>
+        <div class="button-row">
+          <button class="btn small" id="nudgeEarlier" data-tip="tips.nudgeEarlier">◀ 0.05</button>
+          <button class="btn small" id="nudgeLater" data-tip="tips.nudgeLater">0.05 ▶</button>
+          <button class="btn small ghost" id="btnPreviewWord" data-tip="tips.previewWord">▶ Preview word</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Edit</h3>
+        <div class="button-row">
+          <button class="btn small" id="btnCopy" data-tip="tips.copy">Copy</button>
+          <button class="btn small" id="btnCut" data-tip="tips.cut">Cut</button>
+          <button class="btn small" id="btnPaste" data-tip="tips.paste">Paste</button>
+          <button class="btn small" id="btnDuplicate" data-tip="tips.duplicate">Duplicate</button>
+        </div>
+        <div class="button-row">
+          <button class="btn small" id="btnEditLine" data-tip="tips.editLine">Edit line text</button>
+          <button class="btn small" id="btnAddWord" data-tip="tips.addWord">+ Word</button>
+          <button class="btn small" id="btnSplit" data-tip="tips.split">Split</button>
+          <button class="btn small" id="btnMerge" data-tip="tips.merge">Merge →</button>
+          <button class="btn small danger" id="btnDelWord" data-tip="tips.deleteWord">Delete</button>
+        </div>
+        <label class="check block"><input type="checkbox" id="chkBackgroundVocal"> Background vocal (smaller line)</label>
+        <div class="field"><span>Line alignment</span>
+          <div class="seg" id="segLineAlign">
+            <button data-value="">Default</button><button data-value="left">Left</button><button data-value="center">Centre</button><button data-value="right">Right</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Look <span class="sub note" data-text="hints.lookSub"></span></h3>
+        <div class="button-row">
+          <button class="btn small ghost" id="btnCopyLook" data-tip="tips.copyLook">Copy look</button>
+          <button class="btn small ghost" id="btnPasteLook" data-tip="tips.pasteLook">Paste look</button>
+          <button class="btn small ghost" id="btnLookLine" data-tip="tips.lookLine">Apply to line</button>
+          <button class="btn small ghost" id="btnLookAll" data-tip="tips.lookAll">Apply to all</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane scroll" data-pane="style">
+      <div class="section">
+        <h3>Font</h3>
+        <div class="field"><span>Family</span><select id="sFont"></select></div>
+        <div class="field"><span>Any Google Font</span>
+          <div class="inline"><input type="text" id="gfName" placeholder="e.g. Bebas Neue" autocomplete="off"><button class="btn small" id="gfAdd">Add</button></div>
+        </div>
+        <div class="field"><span>Your own font file</span>
+          <div class="inline"><button class="btn small" id="btnFontFile">Upload .ttf / .otf / .woff</button></div>
+        </div>
+        <label class="field"><span>Weight</span>
+          <select data-bind="style.weight" data-number>
+            <option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option>
+            <option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra-bold</option><option value="900">Black</option>
+          </select>
+        </label>
+        <label class="field"><span>Size</span><input type="range" data-bind="style.size" min="30" max="220" step="1"><output data-out="style.size"></output></label>
+        <label class="field"><span>Line spacing</span><input type="range" data-bind="style.lineHeight" min="0.8" max="1.8" step="0.01"><output data-out="style.lineHeight"></output></label>
+        <label class="field"><span>Gap between lines</span><input type="range" data-bind="style.lineGap" min="0" max="1.2" step="0.01"><output data-out="style.lineGap"></output></label>
+        <label class="check block"><input type="checkbox" data-bind="style.uppercase"> UPPERCASE</label>
+        <div class="field"><span>Alignment</span>
+          <div class="seg" data-seg="style.align"><button data-value="left">Left</button><button data-value="center">Centre</button><button data-value="right">Right</button></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Colour and focus</h3>
+        <div class="field"><span>Sung colour</span><input type="color" data-bind="style.color"></div>
+        <label class="field"><span>Unsung brightness</span><input type="range" data-bind="style.unsungBrightness" min="0.05" max="1" step="0.01"><output data-out="style.unsungBrightness"></output></label>
+        <label class="field"><span>Other lines opacity</span><input type="range" data-bind="style.otherLinesOpacity" min="0.1" max="1" step="0.01"><output data-out="style.otherLinesOpacity"></output></label>
+        <label class="check block"><input type="checkbox" data-bind="style.blurInactive"> Blur lines that are not active</label>
+        <label class="field"><span>Blur amount</span><input type="range" data-bind="style.blurStep" min="0.3" max="4" step="0.1"><output data-out="style.blurStep"></output></label>
+        <label class="field"><span>Active line height</span><input type="range" data-bind="style.activeLinePosition" min="0.2" max="0.8" step="0.01"><output data-out="style.activeLinePosition"></output></label>
+      </div>
+
+      <div class="section">
+        <h3>Every word</h3>
+        <label class="field"><span>Lift while singing</span><input type="range" data-bind="style.lift" min="0" max="0.25" step="0.005"><output data-out="style.lift"></output></label>
+        <label class="field"><span>Soft glow</span><input type="range" data-bind="style.glow" min="0" max="1.5" step="0.05"><output data-out="style.glow"></output></label>
+        <label class="check block"><input type="checkbox" data-bind="style.showInterludes"> Show dots in instrumental gaps</label>
+        <label class="field"><span>Gap needed for dots (s)</span><input type="range" data-bind="style.interludeMinGap" min="2" max="12" step="0.5"><output data-out="style.interludeMinGap"></output></label>
+        <div class="field stacked" data-tip="tips.effectsNew"><span>Effects for <b>new</b> words</span><div id="defaultFx" class="fx-grid small"></div></div>
+      </div>
+    </div>
+
+    <div class="pane scroll" data-pane="look">
+      <div class="section">
+        <h3>Background</h3>
+        <div class="seg wrap" data-seg="background.type">
+          <button data-value="solid">Solid</button><button data-value="gradient">Gradient</button><button data-value="dynamic">Dynamic</button><button data-value="image">Image</button>
+        </div>
+        <div class="field"><span>Colour</span><input type="color" data-bind="background.color"></div>
+        <div class="field" data-show="gradient"><span>Second colour</span><input type="color" data-bind="background.color2"></div>
+        <label class="field" data-show="gradient"><span>Angle</span><input type="range" data-bind="background.angle" min="0" max="360" step="1"><output data-out="background.angle"></output></label>
+        <div class="field" data-show="dynamic"><span>Blob colours</span>
+          <div class="inline">
+            <input type="color" data-bind="background.blobColors.0"><input type="color" data-bind="background.blobColors.1">
+            <input type="color" data-bind="background.blobColors.2"><input type="color" data-bind="background.blobColors.3">
+          </div>
+        </div>
+        <label class="field" data-show="dynamic"><span>Motion speed</span><input type="range" data-bind="background.speed" min="0" max="4" step="0.05"><output data-out="background.speed"></output></label>
+        <div class="field" data-show="image"><span>Picture</span>
+          <div class="inline"><button class="btn small" id="btnBgImage">Choose image…</button><span id="bgImgName" class="sub"></span></div>
+        </div>
+        <label class="field" data-show="image"><span>Blur</span><input type="range" data-bind="background.blur" min="0" max="60" step="1"><output data-out="background.blur"></output></label>
+        <label class="field" data-hide="solid"><span>Darken</span><input type="range" data-bind="background.dim" min="0" max="0.9" step="0.01"><output data-out="background.dim"></output></label>
+        <div class="presets">
+          <h4>Quick solid colours</h4>
+          <div class="swatches" id="swatches"></div>
+          <p class="sub note" data-text="hints.chromaKey"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane scroll" data-pane="project">
+      <div class="section">
+        <h3>Canvas</h3>
+        <label class="field"><span>Shape</span>
+          <select id="selAspect">
+            <option value="16:9" data-text="options.aspect.16:9"></option>
+            <option value="9:16" data-text="options.aspect.9:16"></option>
+            <option value="1:1" data-text="options.aspect.1:1"></option>
+            <option value="4:5" data-text="options.aspect.4:5"></option>
+            <option value="4:3" data-text="options.aspect.4:3"></option>
+          </select>
+        </label>
+        <label class="field"><span>Export quality</span>
+          <select id="selQuality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select>
+        </label>
+        <button class="btn primary wide" id="btnExport2">Export video</button>
+        <p class="sub note" data-text="hints.exportNote"></p>
+      </div>
+      <div class="section">
+        <h3>Song</h3>
+        <div id="audioInfo" class="sub"></div>
+        <label class="field"><span>Silent length (s)</span><input type="number" id="silentLength" min="10" max="3600" step="1" value="180"></label>
+        <div class="button-row"><button class="btn small" id="btnAudio2">Import song</button><button class="btn small ghost" id="btnRemoveAudio">Remove song</button></div>
+      </div>
+      <div class="section">
+        <h3>Project</h3>
+        <div class="button-row">
+          <button class="btn small" id="btnSave">Save .json</button>
+          <button class="btn small" id="btnOpen">Open .json</button>
+          <button class="btn small ghost" id="btnDemo">Load demo</button>
+          <button class="btn small danger" id="btnNew">New project</button>
+        </div>
+        <p class="sub note" data-text="hints.projectNote"></p>
+      </div>
+      <div class="section">
+        <p class="sub" data-text="hints.privacyNote"></p>
+      </div>
+    </div>
+  </aside>
+
+  <div id="quickBar">
+    <button class="quick" data-action="prev" aria-label="Previous word"><img class="icon" src="assets/icons/prev.png" alt=""><span>Prev</span></button>
+    <button class="quick" data-action="next" aria-label="Next word"><img class="icon" src="assets/icons/next.png" alt=""><span>Next</span></button>
+    <button class="quick" data-action="effects" aria-label="Effects"><img class="icon" src="assets/icons/effects.png" alt=""><span>Effects</span></button>
+    <button class="quick" data-action="edit" aria-label="Edit line"><img class="icon" src="assets/icons/edit.png" alt=""><span>Edit</span></button>
+    <button class="quick" data-action="add" aria-label="Add word"><img class="icon" src="assets/icons/plus.png" alt=""><span>Add</span></button>
+    <button class="quick" data-action="more" aria-label="More actions"><img class="icon" src="assets/icons/more.png" alt=""><span>More</span></button>
+  </div>
+  <nav id="nav">
+    <button data-nav="lyrics" class="on">Lyrics</button>
+    <button data-nav="timeline">Timeline</button>
+    <button data-nav="word">Word</button>
+    <button data-nav="style">Text</button>
+    <button data-nav="look">Look</button>
+    <button data-nav="project">Project</button>
+  </nav>
+</div>
+
+<div id="menuBackdrop" hidden></div>
+<div id="menu" class="menu" hidden></div>
+<div id="toast" role="status"></div>
+
+<dialog id="dlgAsk">
+  <form method="dialog">
+    <h3 id="askTitle">Edit</h3>
+    <input id="askInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="askHint" class="sub"></p>
+    <div class="dialog-buttons"><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" value="ok" id="askOk">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPaste">
+  <form method="dialog">
+    <h3 data-text="prompts.pasteLyrics.title"></h3>
+    <textarea id="pasteText" rows="12" data-placeholder="prompts.pasteLyrics.placeholder"></textarea>
+    <p class="sub" data-text="hints.lyricsRights"></p>
+    <div class="dialog-buttons"><button class="btn ghost" value="cancel">Cancel</button><button class="btn" value="append">Add to end</button><button class="btn primary" value="replace">Replace all</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgHelp">
+  <form method="dialog">
+    <h3 data-text="help.title"></h3>
+    <div class="help-grid" id="helpGrid"></div>
+    <div class="dialog-buttons"><button class="btn primary" value="ok" data-text="help.close"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSettings">
+  <form method="dialog">
+    <h3 data-text="settings.title"></h3>
+    <p class="sub" data-text="settings.intro"></p>
+    <div id="settingsBody"></div>
+    <div class="dialog-buttons">
+      <button class="btn ghost" type="button" id="btnSettingsReset" data-text="settings.reset"></button>
+      <button class="btn primary" value="ok" data-text="settings.done"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgExport">
+  <h3 data-text="prompts.export.title"></h3>
+  <p class="sub" id="expMsg"></p>
+  <div class="bar"><div id="expBar"></div></div>
+  <div class="dialog-buttons"><button class="btn ghost" id="expCancel">Cancel</button></div>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

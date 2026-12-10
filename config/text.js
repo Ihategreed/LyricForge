@@ -1,0 +1,333 @@
+export const TEXT = {
+  tips: {
+    undo: 'Undo (Ctrl+Z)',
+    redo: 'Redo (Ctrl+Shift+Z)',
+    help: 'Keyboard shortcuts (?)',
+    settings: 'Settings',
+
+    multiSelect: 'Tap several words to select them together',
+    lineNumber: 'Select the whole line',
+    addToLine: 'Add a word to this line',
+
+    prevLine: 'Previous line',
+    play: 'Play / pause (Space)',
+    nextLine: 'Next line',
+    rate: 'Playback speed. Slow down to time tricky parts.',
+    volume: 'Volume',
+    fullscreen: 'Full-screen preview (F)',
+
+    sync: 'Tap-to-time mode (T)',
+    syncMode: 'How tapping works. You can also change this in Settings.',
+    tapButton: 'Tap here instead of pressing Space',
+    follow: 'Keep the playhead in view while the song plays',
+    snap: 'Make dragged words stick to the playhead and to neighbouring words',
+
+    startHere: 'Set this word\'s start to the playhead (I)',
+    endHere: 'Set this word\'s end to the playhead (O)',
+    clearTime: 'Remove this word\'s timing',
+    nudgeEarlier: 'Move the whole word earlier (Alt+←)',
+    nudgeLater: 'Move the whole word later (Alt+→)',
+    previewWord: 'Replay this word with a little run-up (P)',
+
+    copy: 'Copy (Ctrl+C)',
+    cut: 'Cut (Ctrl+X)',
+    paste: 'Paste (Ctrl+V)',
+    duplicate: 'Duplicate (Ctrl+D)',
+    editLine: 'Edit this line\'s text (Enter)',
+    addWord: 'Add a word after this one (+)',
+    split: 'Cut this word into timed pieces (S)',
+    merge: 'Join this word with the next one (M)',
+    deleteWord: 'Delete (Del)',
+
+    copyLook: 'Copy this word\'s effects, size, colour and font (Alt+C)',
+    pasteLook: 'Paste a copied look onto the selected words (Alt+V)',
+    lookLine: 'Give every word in this line the same look',
+    lookAll: 'Give every word in the project the same look',
+
+    repeat: 'Repeat the word inside its own timing, like a stutter: I-I-I-I. You can also type it as I*4 (R / Shift+R)',
+    effectsNew: 'The effects every newly typed word starts with',
+  },
+
+  hints: {
+    lyricsPanel: 'Click a word to select it, double-click to edit the line, right-click for more. `Ctrl`+`C` / `V` copy and paste lyrics.',
+    effectsSub: 'stack as many as you like',
+    lookSub: 'effects, intensity, size, colour and font',
+    selectNone: 'Select a word to edit its effects. Tap one in the list, the preview or the timeline.',
+    selectMany: '**{count} words** selected. Changes apply to all of them.',
+    selectOne: 'line {line} · {timing}',
+    timingNone: 'not timed yet',
+    timingRange: '{start} to {end}',
+    chromaKey: 'Use bright green for a chroma-key background in your video editor.',
+    exportNote: 'Records an MP4 (or WebM) in real time, with your song\'s audio. Keep this tab open and in front while it records.',
+    projectNote: 'Your work saves automatically in this browser, including the song. Save a .json file to move it between devices (you\'ll import the song again there).',
+    privacyNote: 'Lyricforge is free and runs entirely in your browser. Nothing is uploaded. Only use songs and lyrics you have the right to use.',
+    lyricsRights: 'Only use lyrics you have the right to use.',
+    noSong: 'No song loaded. You can still time lyrics on a silent clock.',
+    song: 'Song: {name} · {length}',
+    emptyLyrics: 'Paste or type your lyrics, then time each word.',
+    exportRecording: 'Stay on this tab. It records in real time{sound}',
+    exportWithSound: ', with sound.',
+    exportNoSound: ' (no song loaded, so no sound).',
+  },
+
+  labels: {
+    repeat: 'Repeats',
+    repeatOff: 'Off',
+    repeatValue: '×{count}',
+    nudgeEarlier: '◀ {step}',
+    nudgeLater: '{step} ▶',
+    tapStart: 'START',
+    tapEnd: 'END',
+    tapHold: 'HOLD',
+    tapChain: 'TAP',
+  },
+
+  options: {
+    aspect: {
+      '16:9': '16:9 · YouTube / landscape',
+      '9:16': '9:16 · TikTok / Reels / Shorts',
+      '1:1': '1:1 · square',
+      '4:5': '4:5 · Instagram portrait',
+      '4:3': '4:3',
+    },
+  },
+
+  effects: {
+    sweep: 'Colour wipes across the word as it is sung',
+    zoom: 'Grows in smoothly while it is sung',
+    smash: 'Slams in hard with a shake and a flash',
+    rise: 'Floats up from below on a soft spring',
+    drop: 'Falls from above and bounces',
+    slide: 'Slides in from the left',
+    blur: 'Comes into focus',
+    flip: 'Flips open',
+    stretch: 'Stretches wide while the note is held',
+    jelly: 'Squashy wobble on impact',
+    glow: 'Bright halo while active',
+    wobble: 'Rocks side to side',
+    shake: 'Rough, jittery shaking',
+  },
+
+  sync: {
+    modes: {
+      startStop: 'Tap to start, tap to end',
+      hold: 'Hold for the word\'s length',
+      chain: 'Tap at each word\'s start',
+    },
+    units: {
+      word: 'One word at a time',
+      line: 'A whole line at a time',
+    },
+    banner: {
+      startPaused: 'Tap to start “{target}” from {time}',
+      startPlaying: 'Tap when “{target}” starts',
+      endOpen: 'Singing “{target}”… tap again when it ends',
+      hold: 'Hold for “{target}”',
+      holdOpen: 'Holding “{target}”… let go when it ends',
+      chain: 'Tap as “{target}” begins',
+      pressPlay: 'Press play, then tap',
+    },
+    toasts: {
+      noLyrics: 'Add some lyrics first',
+      onStartStop: 'Sync on. Tap Space to start a word, tap again to end it. Backspace redoes the last one.',
+      onHold: 'Sync on. Hold Space for as long as each word lasts.',
+      onChain: 'Sync on. Tap Space as each new word begins.',
+      pressPlay: 'Press play first, or turn on “Start playing on the first tap” in Settings.',
+      done: 'Last one timed. Nice!',
+      cancelled: 'Cancelled. Nothing was changed.',
+      stepBack: 'Back to “{target}”. Tap when it comes round again.',
+      nothingBack: 'Nothing before this to redo',
+    },
+  },
+
+  toasts: {
+    needWord: 'Select a word first',
+    needOneWordToSplit: 'Select one word to split',
+    needTimedWord: 'Select a timed word',
+    timeWordFirst: 'Time that word first',
+    noNextWord: 'There is no word after this one in the line',
+    copied: 'Lyrics copied',
+    cut: 'Lyrics cut',
+    pastedOne: 'Pasted {count} word',
+    pastedMany: 'Pasted {count} words',
+    nothingToPaste: 'Nothing to paste',
+    linesAdded: '{count} lines added. Press T to start timing them.',
+    lookCopied: 'Look copied',
+    copyLookFirst: 'Copy a look first (Alt+C)',
+    lookToLine: 'Look applied to the line',
+    lookToAll: 'Look applied to every word',
+    nothingToUndo: 'Nothing to undo',
+    nothingToRedo: 'Nothing to redo',
+    repeatSet: '“{word}” repeats ×{count}',
+    repeatOff: 'Repeat off',
+    selectMode: 'Select mode: tap words to add or remove them',
+
+    songLoading: 'Loading song…',
+    songLoaded: 'Song loaded. Press Space to play.',
+    songLoadedFresh: 'Song loaded and the example lyrics are cleared. Paste your lyrics to start timing.',
+    songFailed: 'Could not read that audio file',
+    imageFailed: 'Could not read that image',
+    fontAdded: 'Font “{name}” added',
+    fontFailed: 'Could not read that font file',
+    fontLoading: 'Loading {name} (needs an internet connection)',
+    fontNameNeeded: 'Type a Google Font name, for example Bebas Neue',
+    projectSaved: 'Project saved',
+    projectOpened: 'Project opened. Import the song again if it has one.',
+    projectInvalid: 'That is not a valid project file',
+    demoLoaded: 'Demo loaded. Press Space to play.',
+
+    exportUnsupported: 'Video export needs Chrome, Edge, Firefox or Safari 15 and newer.',
+    exportNeedsTiming: 'Time at least one word before exporting.',
+    exportRecorderFailed: 'This browser could not start the recorder.',
+    exportCancelled: 'Export cancelled',
+    exportSaved: 'Video saved ({width}×{height} {format})',
+
+    settingsReset: 'Settings put back to the defaults',
+    savedProject: 'Saved',
+    saving: 'Saving…',
+    notSaved: 'Not saved (storage unavailable)',
+    confirmNew: 'Start a new project? The current one will be cleared. Save a .json first if you want to keep it.',
+  },
+
+  prompts: {
+    newLine: {
+      title: 'New line',
+      hint: 'Type the words. `|` splits a word into timed pieces (SOME|THING). Add `*3` after a word to repeat it (I*3).',
+      ok: 'Add',
+    },
+    addWord: {
+      title: 'Add word',
+      hint: 'It goes after the selected word. `|` splits it into pieces, `*3` repeats it.',
+      ok: 'Add',
+    },
+    editLine: {
+      title: 'Edit line {line}',
+      hint: 'Spaces separate words. `|` splits a word (SOME|THING). `*3` after a word repeats it (I*3). Wrap the line in (brackets) for a background vocal.',
+      ok: 'Save',
+    },
+    splitWord: {
+      title: 'Split word',
+      hint: 'Move the `|` to where the word should be cut.',
+      ok: 'Split',
+    },
+    pasteLyrics: {
+      title: 'Paste your lyrics',
+      placeholder: 'One line per row.\nUse | to split a word into timed pieces: SOME|THING\nAdd *3 after a word to repeat it: I*3\nWrap a line in (brackets) for a smaller background vocal.',
+    },
+    export: {
+      title: 'Recording your video…',
+    },
+  },
+
+  menus: {
+    repeatHeading: 'Repeat the word',
+    repeatOff: 'Off',
+  },
+
+  settings: {
+    title: 'Settings',
+    intro: 'These are remembered on this device. They never change your project.',
+    reset: 'Reset to defaults',
+    done: 'Done',
+    groups: {
+      sync: 'Tap-to-time',
+      timeline: 'Timeline and editing',
+      interface: 'Interface',
+    },
+    items: {
+      syncMode: {
+        label: 'Tapping style',
+        help: 'Start / end: tap once where the word begins, again where it ends. Hold: keep the key down for the word\'s length. Chain: tap only at each start. A word lasts until the next tap, up to about half a second.',
+      },
+      syncUnit: {
+        label: 'Time',
+        help: 'Time single words, or tap once for a whole line and let the words share the time by their length. Not used by the chain style.',
+      },
+      syncAutoPlay: {
+        label: 'Start playing on the first tap',
+        help: 'The song starts from wherever the playhead is as you tap. Turn it off if you want to press play yourself.',
+      },
+      syncLatency: {
+        label: 'Reaction offset',
+        help: 'Taps always land a little late. Shift every tap earlier by this many milliseconds. 80 to 150 suits most people.',
+        unit: 'ms',
+      },
+      syncRewind: {
+        label: 'Backspace rewind',
+        help: 'While tapping, Backspace redoes the last word and jumps the song back by this many seconds so you can try again.',
+        unit: 's',
+      },
+      follow: {
+        label: 'Follow the playhead',
+        help: 'The timeline scrolls along with the song.',
+      },
+      snap: {
+        label: 'Snap while dragging',
+        help: 'Dragged words stick to the playhead and to the edges of other words.',
+      },
+      nudgeStep: {
+        label: 'Nudge size',
+        help: 'How far the [ ] , . keys and the nudge buttons move a word. Hold Shift for a fifth of that.',
+        unit: 's',
+      },
+      previewLead: {
+        label: 'Preview run-up',
+        help: 'When you preview a word, the song starts this many seconds before it.',
+        unit: 's',
+      },
+      showHints: {
+        label: 'Show helper notes',
+        help: 'The grey tip text under the lyrics list and below some controls. Tooltips on hover stay either way.',
+      },
+    },
+  },
+
+  help: {
+    title: 'Shortcuts',
+    close: 'Got it',
+    sections: [
+      {
+        title: 'Timing',
+        rows: [
+          '`T` tap-to-time mode · `Space` then starts a word, and ends it with a second tap',
+          '`Backspace` (while tapping) redo the last word · `Esc` cancel the word you started',
+          '`I` / `O` start / end = playhead · `P` preview word',
+          '`[` `]` nudge start · `,` `.` nudge end (`Shift` = fine)',
+          '`Alt`+`←``→` move the whole word',
+          '`J` / `L` seek 2 s back / forward · `Home` to start',
+        ],
+      },
+      {
+        title: 'Words and lines',
+        rows: [
+          '`←``→` select word (`Shift` extends) · `↑``↓` line',
+          '`Ctrl`+`C` / `X` / `V` copy, cut, paste lyrics (works with text from other apps too)',
+          '`Ctrl`+`D` duplicate · `Ctrl`+`A` select all',
+          '`+` add word · `N` new line · `Enter` edit line text',
+          '`S` split word · `M` merge with next',
+          '`R` / `Shift`+`R` repeat the word more / fewer times. Typing `I*4` does the same.',
+          '`Del` delete word · `Shift`+`Del` delete line',
+        ],
+      },
+      {
+        title: 'Effects',
+        rows: [
+          '`1` sweep · `2` zoom · `3` smash · `4` rise · `5` drop',
+          '`6` slide · `7` blur · `8` flip · `9` stretch · `0` jelly',
+          '`G` glow · `W` wobble · `H` shake',
+          '`Alt`+`C` / `V` copy / paste a word\'s look (effects, size, colour, font)',
+          'Right-click anything for a menu.',
+        ],
+      },
+      {
+        title: 'Other',
+        rows: [
+          '`F` full-screen preview · `Esc` leave',
+          '`Ctrl`+`Z` / `Shift`+`Z` undo / redo · `Ctrl`+`S` save',
+          'Timeline: drag a word to move it, drag its edges to resize, `Ctrl`+wheel or pinch to zoom.',
+          'Phone: tap a word, then use the bar at the bottom. **Select** lets you tap several words. Long-press a word for its full menu. While tapping, the big **START / END** button times each word.',
+        ],
+      },
+    ],
+  },
+};
